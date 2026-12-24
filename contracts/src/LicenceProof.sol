@@ -36,4 +36,26 @@ contract LicenceProof is Ownable {
 
     /// @notice Makes the deployer the publisher (owner)
     constructor() Ownable(msg.sender) {}
+
+    /// @notice Issues a new licence to a school wallet
+    /// @param _holder The school wallet that holds the licence
+    /// @param _workId The publisher's catalogue number for the score
+    /// @param _students How many students the licence covers
+    function issueLicence(address _holder, uint256 _workId, uint256 _students) external onlyOwner {
+        if (_holder == address(0)) revert InvalidHolder();
+        if (_workId == 0) revert InvalidWorkId();
+        if (_students == 0) revert InvalidStudentCount();
+
+        licenceCount += 1;
+        licences[licenceCount] = Licence({
+            licenceId: licenceCount,
+            workId: _workId,
+            holder: _holder,
+            students: _students,
+            issuedAt: block.timestamp,
+            status: Status.Valid
+        });
+
+        emit LicenceIssued(licenceCount, _holder, _workId, _students);
+    }
 }
