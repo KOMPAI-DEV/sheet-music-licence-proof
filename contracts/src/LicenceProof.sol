@@ -58,4 +58,11 @@ contract LicenceProof is Ownable {
 
         emit LicenceIssued(licenceCount, _holder, _workId, _students);
     }
+
+    /// @notice Returns a licence; status is NotFound if the number does not exist
+    /// @param _licenceId The licence number
+    /// @return The licence with all six fields
+    function getLicence(uint256 _licenceId) external view returns (Licence memory) {
+        return licences[_licenceId];
+    }
 }
