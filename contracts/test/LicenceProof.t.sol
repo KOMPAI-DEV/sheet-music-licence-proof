@@ -3,6 +3,7 @@ pragma solidity 0.8.31;
 
 import {Test} from "forge-std/Test.sol";
 import {LicenceProof} from "../src/LicenceProof.sol";
+import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
 
 contract LicenceProofTest is Test {
     LicenceProof public licenceProof;
@@ -10,6 +11,9 @@ contract LicenceProofTest is Test {
     address public publisher = makeAddr("publisher");
     address public school = makeAddr("school");
     address public outsider = makeAddr("outsider");
+
+    uint256 public constant WORK_ID = 4021;
+    uint256 public constant STUDENTS = 30;
 
     function setUp() public {
         vm.prank(publisher);
@@ -21,6 +25,45 @@ contract LicenceProofTest is Test {
     }
 
     function test_StartsWithNoLicences() public view {
+        assertEq(licenceProof.licenceCount(), 0);
+    }
+
+    function test_IssueLicence() public {
+        vm.prank(publisher);
+        vm.expectEmit(true, true, false, true);
+        emit LicenceProof.LicenceIssued(1, school, WORK_ID, STUDENTS);
+        licenceProof.issueLicence(school, WORK_ID, STUDENTS);
+        assertEq(licenceProof.licenceCount(), 1);
+
+        vm.prank(publisher);
+        vm.expectEmit(true, true, false, true);
+        emit LicenceProof.LicenceIssued(2, school, WORK_ID, STUDENTS);
+        licenceProof.issueLicence(school, WORK_ID, STUDENTS);
+        assertEq(licenceProof.licenceCount(), 2);
+    }
+
+    function test_RevertIfNonOwnerIssues() public {
+        vm.prank(outsider);
+        vm.expectRevert(abi.encodeWithSelector(Ownable.OwnableUnauthorizedAccount.selector, outsider));
+        licenceProof.issueLicence(school, WORK_ID, STUDENTS);
+        assertEq(licenceProof.licenceCount(), 0);
+    }
+
+    function test_RevertIssueZeroValues() public {
+        vm.prank(publisher);
+        vm.expectRevert(LicenceProof.InvalidWorkId.selector);
+        licenceProof.issueLicence(school, 0, STUDENTS);
+
+        vm.prank(publisher);
+        vm.expectRevert(LicenceProof.InvalidStudentCount.selector);
+        licenceProof.issueLicence(school, WORK_ID, 0);
+        assertEq(licenceProof.licenceCount(), 0);
+    }
+
+    function test_RevertIssueZeroAddress() public {
+        vm.prank(publisher);
+        vm.expectRevert(LicenceProof.InvalidHolder.selector);
+        licenceProof.issueLicence(address(0), WORK_ID, STUDENTS);
         assertEq(licenceProof.licenceCount(), 0);
     }
 }
