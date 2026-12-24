@@ -14,6 +14,7 @@ contract LicenceProofTest is Test {
 
     uint256 public constant WORK_ID = 4021;
     uint256 public constant STUDENTS = 30;
+    uint256 public constant ISSUED_AT = 1798761600;
 
     function setUp() public {
         vm.prank(publisher);
@@ -65,5 +66,32 @@ contract LicenceProofTest is Test {
         vm.expectRevert(LicenceProof.InvalidHolder.selector);
         licenceProof.issueLicence(address(0), WORK_ID, STUDENTS);
         assertEq(licenceProof.licenceCount(), 0);
+    }
+
+    function test_GetLicence() public {
+        vm.warp(ISSUED_AT);
+        vm.prank(publisher);
+        licenceProof.issueLicence(school, WORK_ID, STUDENTS);
+
+        LicenceProof.Licence memory licence = licenceProof.getLicence(1);
+        assertEq(licence.licenceId, 1);
+        assertEq(licence.workId, WORK_ID);
+        assertEq(licence.holder, school);
+        assertEq(licence.students, STUDENTS);
+        assertEq(licence.issuedAt, ISSUED_AT);
+        assertTrue(licence.status == LicenceProof.Status.Valid);
+    }
+
+    function test_GetLicenceNotFound() public view {
+        assertTrue(licenceProof.getLicence(0).status == LicenceProof.Status.NotFound);
+        assertTrue(licenceProof.getLicence(99).status == LicenceProof.Status.NotFound);
+    }
+
+    function test_OutsiderCanReadLicence() public {
+        vm.prank(publisher);
+        licenceProof.issueLicence(school, WORK_ID, STUDENTS);
+
+        vm.prank(outsider);
+        assertTrue(licenceProof.getLicence(1).status == LicenceProof.Status.Valid);
     }
 }
