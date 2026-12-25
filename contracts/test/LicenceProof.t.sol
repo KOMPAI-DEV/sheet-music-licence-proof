@@ -146,4 +146,21 @@ contract LicenceProofTest is Test {
         vm.expectRevert(LicenceProof.LicenceAlreadyRevoked.selector);
         licenceProof.revokeLicence(1);
     }
+
+    function test_GetLicencesOfNewHolderIsEmpty() public view {
+        assertEq(licenceProof.getLicencesOf(school).length, 0);
+    }
+
+    function test_GetLicencesOfListsInOrder() public {
+        vm.prank(publisher);
+        licenceProof.issueLicence(school, WORK_ID, STUDENTS);
+
+        vm.prank(publisher);
+        licenceProof.issueLicence(school, WORK_ID, STUDENTS);
+
+        uint256[] memory ids = licenceProof.getLicencesOf(school);
+        assertEq(ids.length, 2);
+        assertEq(ids[0], 1);
+        assertEq(ids[1], 2);
+    }
 }
