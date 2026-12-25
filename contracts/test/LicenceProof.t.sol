@@ -94,4 +94,56 @@ contract LicenceProofTest is Test {
         vm.prank(outsider);
         assertTrue(licenceProof.getLicence(1).status == LicenceProof.Status.Valid);
     }
+
+    function test_RevokeLicence() public {
+        vm.warp(ISSUED_AT);
+        vm.prank(publisher);
+        licenceProof.issueLicence(school, WORK_ID, STUDENTS);
+
+        vm.prank(publisher);
+        vm.expectEmit(true, true, false, true);
+        emit LicenceProof.LicenceRevoked(1, school);
+        licenceProof.revokeLicence(1);
+
+        LicenceProof.Licence memory licence = licenceProof.getLicence(1);
+        assertTrue(licence.status == LicenceProof.Status.Revoked);
+        assertEq(licence.licenceId, 1);
+        assertEq(licence.workId, WORK_ID);
+        assertEq(licence.holder, school);
+        assertEq(licence.students, STUDENTS);
+        assertEq(licence.issuedAt, ISSUED_AT);
+    }
+
+    function test_RevertIfNonOwnerRevokes() public {
+        vm.prank(publisher);
+        licenceProof.issueLicence(school, WORK_ID, STUDENTS);
+
+        vm.prank(outsider);
+        vm.expectRevert(abi.encodeWithSelector(Ownable.OwnableUnauthorizedAccount.selector, outsider));
+        licenceProof.revokeLicence(1);
+
+        vm.prank(school);
+        vm.expectRevert(abi.encodeWithSelector(Ownable.OwnableUnauthorizedAccount.selector, school));
+        licenceProof.revokeLicence(1);
+
+        assertTrue(licenceProof.getLicence(1).status == LicenceProof.Status.Valid);
+    }
+
+    function test_RevertRevokeLicenceNotFound() public {
+        vm.prank(publisher);
+        vm.expectRevert(LicenceProof.LicenceNotFound.selector);
+        licenceProof.revokeLicence(1);
+    }
+
+    function test_RevertRevokeTwice() public {
+        vm.prank(publisher);
+        licenceProof.issueLicence(school, WORK_ID, STUDENTS);
+
+        vm.prank(publisher);
+        licenceProof.revokeLicence(1);
+
+        vm.prank(publisher);
+        vm.expectRevert(LicenceProof.LicenceAlreadyRevoked.selector);
+        licenceProof.revokeLicence(1);
+    }
 }
