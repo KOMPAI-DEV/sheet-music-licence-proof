@@ -30,6 +30,7 @@ contract LicenceProof is Ownable {
 
     mapping(uint256 => Licence) private licences;
     uint256 public licenceCount;
+    mapping(address => uint256[]) private licencesByHolder;
 
     event LicenceIssued(uint256 indexed licenceId, address indexed holder, uint256 workId, uint256 students);
     event LicenceRevoked(uint256 indexed licenceId, address indexed holder);
@@ -55,6 +56,7 @@ contract LicenceProof is Ownable {
             issuedAt: block.timestamp,
             status: Status.Valid
         });
+        licencesByHolder[_holder].push(licenceCount);
 
         emit LicenceIssued(licenceCount, _holder, _workId, _students);
     }
@@ -76,5 +78,12 @@ contract LicenceProof is Ownable {
         licence.status = Status.Revoked;
 
         emit LicenceRevoked(_licenceId, licence.holder);
+    }
+
+    /// @notice Returns the licence numbers issued to a holder
+    /// @param _holder The wallet to look up
+    /// @return The list of licence numbers, oldest first
+    function getLicencesOf(address _holder) external view returns (uint256[] memory) {
+        return licencesByHolder[_holder];
     }
 }
