@@ -163,4 +163,37 @@ contract LicenceProofTest is Test {
         assertEq(ids[0], 1);
         assertEq(ids[1], 2);
     }
+
+    function test_TransferOwnershipMovesAccess() public {
+        vm.prank(publisher);
+        licenceProof.transferOwnership(school);
+        assertEq(licenceProof.owner(), school);
+
+        vm.prank(publisher);
+        vm.expectRevert(abi.encodeWithSelector(Ownable.OwnableUnauthorizedAccount.selector, publisher));
+        licenceProof.issueLicence(school, WORK_ID, STUDENTS);
+    }
+
+    function test_RenounceOwnershipStopsIssuing() public {
+        vm.prank(publisher);
+        licenceProof.issueLicence(school, WORK_ID, STUDENTS);
+
+        vm.prank(publisher);
+        licenceProof.renounceOwnership();
+        assertEq(licenceProof.owner(), address(0));
+
+        vm.prank(publisher);
+        vm.expectRevert(abi.encodeWithSelector(Ownable.OwnableUnauthorizedAccount.selector, publisher));
+        licenceProof.issueLicence(school, WORK_ID, STUDENTS);
+
+        assertTrue(licenceProof.getLicence(1).status == LicenceProof.Status.Valid);
+    }
+
+    function test_RejectsDirectEth() public {
+        vm.deal(outsider, 1 ether);
+        vm.prank(outsider);
+        (bool success,) = address(licenceProof).call{value: 1 ether}("");
+        assertFalse(success);
+        assertEq(address(licenceProof).balance, 0);
+    }
 }
