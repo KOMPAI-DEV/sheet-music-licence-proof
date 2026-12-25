@@ -65,4 +65,16 @@ contract LicenceProof is Ownable {
     function getLicence(uint256 _licenceId) external view returns (Licence memory) {
         return licences[_licenceId];
     }
+
+    /// @notice Revokes a valid licence; the record is kept
+    /// @param _licenceId The licence number
+    function revokeLicence(uint256 _licenceId) external onlyOwner {
+        Licence storage licence = licences[_licenceId];
+        if (licence.status == Status.NotFound) revert LicenceNotFound();
+        if (licence.status == Status.Revoked) revert LicenceAlreadyRevoked();
+
+        licence.status = Status.Revoked;
+
+        emit LicenceRevoked(_licenceId, licence.holder);
+    }
 }
