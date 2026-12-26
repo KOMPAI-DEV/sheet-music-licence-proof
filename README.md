@@ -21,6 +21,17 @@ There are 18 tests. Coverage for `src/LicenceProof.sol`, measured with `forge co
 
 ## Deployment
 
+- Network: Sepolia
+- Contract address: `0x2Ed90DD668344aAe053738a918C9F0C3256989F3`
+- Verified source code: https://sepolia.etherscan.io/address/0x2Ed90DD668344aAe053738a918C9F0C3256989F3
+- Deployed: 26 December 2026
+
+Deployed and verified from the `contracts` folder with:
+
+```
+forge script script/LicenceProof.s.sol --rpc-url sepolia --account publisher --broadcast --verify
+```
+
 ## Design decisions
 
 - `getLicence` never reverts. For a licence number that does not exist it returns status `NotFound` and empty fields, so the app can show "Not found" without handling an error.
