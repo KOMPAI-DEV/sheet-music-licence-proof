@@ -43,6 +43,16 @@ export const getLicence = async (licenceId: number): Promise<Licence> => {
   };
 };
 
+export const getLicencesOf = async (holder: string): Promise<Licence[]> => {
+  const contract = new Contract(CONTRACT_ADDRESS, CONTRACT_ABI, readProvider);
+  const ids: bigint[] = await contract.getLicencesOf(holder);
+  const licences: Licence[] = [];
+  for (const id of ids) {
+    licences.push(await getLicence(Number(id)));
+  }
+  return licences;
+};
+
 export const issueLicence = async (
   holder: string,
   workId: number,
