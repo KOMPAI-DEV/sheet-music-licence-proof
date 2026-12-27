@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ConnectWallet } from "./components/ConnectWallet";
 import { CheckLicence } from "./components/CheckLicence";
 import { IssueLicenceForm } from "./components/IssueLicenceForm";
+import { RevokeLicenceForm } from "./components/RevokeLicenceForm";
 import { connectWallet, getOwner } from "./services/licenceService";
 import { getErrorMessage } from "./services/errorMessages";
 
@@ -40,6 +41,8 @@ export const App = () => {
             <h2>Publisher</h2>
             <h3>Issue a licence</h3>
             <IssueLicenceForm />
+            <h3>Revoke a licence</h3>
+            <RevokeLicenceForm />
           </section>
         )}
         <section>
