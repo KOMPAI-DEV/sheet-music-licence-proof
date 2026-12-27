@@ -61,3 +61,12 @@ export const issueLicence = async (
   }
   throw new Error("The licence was issued, but its number could not be read.");
 };
+
+export const revokeLicence = async (licenceId: number): Promise<string> => {
+  const provider = await getProvider();
+  const signer = await provider.getSigner();
+  const contract = new Contract(CONTRACT_ADDRESS, CONTRACT_ABI, signer);
+  const tx = await contract.revokeLicence(licenceId);
+  const receipt = await tx.wait();
+  return receipt.hash;
+};
