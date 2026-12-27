@@ -1,21 +1,25 @@
 import { useState } from "react";
 import { ConnectWallet } from "./components/ConnectWallet";
 import { CheckLicence } from "./components/CheckLicence";
-import { connectWallet } from "./services/licenceService";
+import { connectWallet, getOwner } from "./services/licenceService";
 import { getErrorMessage } from "./services/errorMessages";
 
 export const App = () => {
   const [account, setAccount] = useState("");
+  const [owner, setOwner] = useState("");
   const [error, setError] = useState("");
 
   const handleConnect = async () => {
     try {
       setAccount(await connectWallet());
+      setOwner(await getOwner());
       setError("");
     } catch (e) {
       setError(getErrorMessage(e));
     }
   };
+
+  const isPublisher = account !== "" && account.toLowerCase() === owner.toLowerCase();
 
   return (
     <>
@@ -30,9 +34,11 @@ export const App = () => {
           <h2>Check a licence</h2>
           <CheckLicence />
         </section>
-        <section>
-          <h2>Publisher</h2>
-        </section>
+        {isPublisher && (
+          <section>
+            <h2>Publisher</h2>
+          </section>
+        )}
         <section>
           <h2>My licences</h2>
         </section>

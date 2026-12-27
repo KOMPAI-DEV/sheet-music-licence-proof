@@ -25,6 +25,11 @@ export const connectWallet = async (): Promise<string> => {
   return accounts[0];
 };
 
+export const getOwner = async (): Promise<string> => {
+  const contract = new Contract(CONTRACT_ADDRESS, CONTRACT_ABI, readProvider);
+  return contract.owner();
+};
+
 export const getLicence = async (licenceId: number): Promise<Licence> => {
   const contract = new Contract(CONTRACT_ADDRESS, CONTRACT_ABI, readProvider);
   const raw = await contract.getLicence(licenceId);
