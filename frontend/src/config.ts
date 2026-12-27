@@ -1,5 +1,6 @@
 export const CONTRACT_ADDRESS = "0x2Ed90DD668344aAe053738a918C9F0C3256989F3";
 export const SEPOLIA_CHAIN_ID = 11155111n;
+export const RPC_URL = "https://ethereum-sepolia-rpc.publicnode.com";
 export const EXPLORER_URL = "https://sepolia.etherscan.io";
 export const CONTRACT_ABI = [
   {

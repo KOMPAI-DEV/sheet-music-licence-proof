@@ -1,2 +1,4 @@
 body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 0 auto; padding: 1rem; }
 form { display: flex; flex-direction: column; gap: 0.5rem; }
+.error, .revoked { color: #b00020; }
+.valid { color: #18803a; }

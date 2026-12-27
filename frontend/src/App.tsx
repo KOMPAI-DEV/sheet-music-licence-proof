@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ConnectWallet } from "./components/ConnectWallet";
+import { CheckLicence } from "./components/CheckLicence";
 import { connectWallet } from "./services/licenceService";
 import { getErrorMessage } from "./services/errorMessages";
 
@@ -27,6 +28,7 @@ export const App = () => {
       <main>
         <section>
           <h2>Check a licence</h2>
+          <CheckLicence />
         </section>
         <section>
           <h2>Publisher</h2>
