@@ -42,3 +42,22 @@ export const getLicence = async (licenceId: number): Promise<Licence> => {
     status: STATUSES[Number(raw.status)],
   };
 };
+
+export const issueLicence = async (
+  holder: string,
+  workId: number,
+  students: number,
+): Promise<{ licenceId: number; txHash: string }> => {
+  const provider = await getProvider();
+  const signer = await provider.getSigner();
+  const contract = new Contract(CONTRACT_ADDRESS, CONTRACT_ABI, signer);
+  const tx = await contract.issueLicence(holder, workId, students);
+  const receipt = await tx.wait();
+  for (const log of receipt.logs) {
+    const parsed = contract.interface.parseLog(log);
+    if (parsed && parsed.name === "LicenceIssued") {
+      return { licenceId: Number(parsed.args.licenceId), txHash: receipt.hash };
+    }
+  }
+  throw new Error("The licence was issued, but its number could not be read.");
+};
