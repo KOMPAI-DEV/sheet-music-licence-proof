@@ -3,6 +3,7 @@ import { ConnectWallet } from "./components/ConnectWallet";
 import { CheckLicence } from "./components/CheckLicence";
 import { IssueLicenceForm } from "./components/IssueLicenceForm";
 import { RevokeLicenceForm } from "./components/RevokeLicenceForm";
+import { MyLicences } from "./components/MyLicences";
 import { connectWallet, getOwner } from "./services/licenceService";
 import { getErrorMessage } from "./services/errorMessages";
 
@@ -45,9 +46,12 @@ export const App = () => {
             <RevokeLicenceForm />
           </section>
         )}
-        <section>
-          <h2>My licences</h2>
-        </section>
+        {account && (
+          <section>
+            <h2>My licences</h2>
+            <MyLicences account={account} />
+          </section>
+        )}
       </main>
     </>
   );
