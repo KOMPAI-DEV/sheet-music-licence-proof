@@ -53,7 +53,45 @@ Issuing and revoking cost a small gas fee, paid in test ETH. Checking and readin
 
 ## Tech stack
 
+- Solidity 0.8.31
+- OpenZeppelin Contracts 5.5.0 (Ownable)
+- Foundry 1.11.0
+- React 19, TypeScript 6 and Vite 8
+- ethers 6
+- MetaMask
+- Sepolia test network
+
+## Project structure
+
+- `contracts/src`: the contract, `LicenceProof.sol`
+- `contracts/test`: the contract's tests
+- `contracts/script`: the deploy script
+- `contracts/broadcast`: the receipt from the deployment
+- `frontend/src/config.ts`: the contract's address and ABI, and the network
+- `frontend/src/models`: the types the app uses
+- `frontend/src/services`: all calls to the contract, and the error messages
+- `frontend/src/components`: the parts of the page
+- `docs`: the test log and the screenshots
+
 ## Getting started
+
+You need Git, [Foundry](https://getfoundry.sh) and [Node.js](https://nodejs.org) (tested with version 26). To issue and revoke you also need MetaMask.
+
+```
+git clone --recurse-submodules https://github.com/KOMPAI-DEV/sheet-music-licence-proof.git
+cd sheet-music-licence-proof/contracts
+forge build
+forge test
+cd ../frontend
+npm install
+npm run dev
+```
+
+Then open http://localhost:5173 and check licence number 1.
+
+`--recurse-submodules` also downloads forge-std and OpenZeppelin, which are git submodules in `contracts/lib`. If you cloned without it, run `git submodule update --init --recursive`.
+
+No `.env` file is needed to run the tests or the app. It is only used to deploy the contract. `contracts/.env.example` shows what it contains.
 
 ## Tests
 
@@ -64,7 +102,9 @@ cd contracts
 forge test
 ```
 
-There are 18 tests. Coverage for `src/LicenceProof.sol`, measured with `forge coverage` on 25 December 2026: lines 100.00%, statements 100.00%, branches 100.00%, functions 100.00%.
+There are 18 tests. Coverage for `src/LicenceProof.sol`, measured with `forge coverage` on 29 December 2026: lines 100.00%, statements 100.00%, branches 100.00%, functions 100.00%.
+
+The whole flow has also been tested on Sepolia, from the app to the contract. See the [test log](docs/test-log.md).
 
 ## Deployment
 
@@ -84,5 +124,11 @@ forge script script/LicenceProof.s.sol --rpc-url sepolia --account publisher --b
 - `getLicence` never reverts. For a licence number that does not exist it returns status `NotFound` and empty fields, so the app can show "Not found" without handling an error.
 - `transferOwnership` and `renounceOwnership` from OpenZeppelin's Ownable are kept unchanged. The code is reviewed and widely used, and the publisher may need to move to a new wallet. After `renounceOwnership` nobody can issue or revoke licences any more. Existing licences can still be read.
 - The contract does not accept ETH. It has no `receive` or `fallback` function, so a direct transfer is rejected.
+- There is no backend. The app talks directly to the contract, and the contract is the only place where licences are stored.
+- Reading does not go through MetaMask. The app reads from a public Sepolia node, so anyone can check a licence without a wallet. Only issuing and revoking use MetaMask.
+- The Publisher section is hidden for everyone but the owner. That only keeps the page simple. The real protection is in the contract, which rejects calls from any other account.
+- The app does not follow changes in MetaMask. The user reloads the page after changing account or network, which keeps the code simple.
 
 ## Licence
+
+The code is released under the MIT licence. See [LICENSE](LICENSE).
